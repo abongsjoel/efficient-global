@@ -9,6 +9,7 @@ import type {
 } from "@reduxjs/toolkit/query";
 import { apiBaseUrl } from "../utils/api";
 import {
+  adminSessionEndedEvent,
   clearAdminSessionToken,
   getStoredAdminSessionToken,
 } from "../utils/adminSessionToken";
@@ -90,6 +91,28 @@ type CreateAdminResponse = {
   message?: string;
 };
 
+export type UpdateAdminRequest = {
+  email: string;
+  id: string;
+  name: string;
+  role: string;
+};
+
+type UpdateAdminResponse = {
+  admin?: AdminListItem;
+  message?: string;
+};
+
+export type UpdateAdminStatusRequest = {
+  id: string;
+  status: string;
+};
+
+type UpdateAdminStatusResponse = {
+  admin?: AdminListItem;
+  message?: string;
+};
+
 type AdminInformationRequestsResponse = {
   informationRequests?: AdminInformationRequest[];
 };
@@ -121,6 +144,7 @@ const adminBaseQuery: BaseQueryFn<
 
   if (result.error?.status === 401) {
     clearAdminSessionToken();
+    window.dispatchEvent(new Event(adminSessionEndedEvent));
   }
 
   return result;
@@ -158,6 +182,80 @@ export const adminApi = createApi({
         body,
       }),
       invalidatesTags: [{ type: "Admins", id: "LIST" }],
+    }),
+    updateAdmin: builder.mutation<UpdateAdminResponse, UpdateAdminRequest>({
+      query: ({ id, ...body }) => ({
+        url: `/admins/${encodeURIComponent(id)}`,
+        method: "PATCH",
+        body,
+      }),
+      // Swaps the returned row into the cached list so it updates right away,
+      // as updateAdminStatus does.
+      async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const updatedAdmin = data.admin;
+
+          if (!updatedAdmin) {
+            return;
+          }
+
+          dispatch(
+            adminApi.util.updateQueryData("getAdmins", undefined, (admins) => {
+              const index = admins.findIndex((admin) => admin.id === id);
+
+              if (index !== -1) {
+                admins[index] = updatedAdmin;
+              }
+            }),
+          );
+        } catch {
+          // The caller reports the error.
+        }
+      },
+      // LIST also drops cached email-availability answers, since an email
+      // may have been freed up or taken.
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "Admins", id },
+        { type: "Admins", id: "LIST" },
+      ],
+    }),
+    updateAdminStatus: builder.mutation<
+      UpdateAdminStatusResponse,
+      UpdateAdminStatusRequest
+    >({
+      query: ({ id, status }) => ({
+        url: `/admins/${encodeURIComponent(id)}/status`,
+        method: "PATCH",
+        body: { status },
+      }),
+      // Swaps the returned row into the cached list so the row flips right
+      // away. The list is still refetched afterwards, which also replaces any
+      // background refresh that was in flight and would otherwise land with
+      // the old status. RTK holds that refetch until pending requests settle.
+      async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const updatedAdmin = data.admin;
+
+          if (!updatedAdmin) {
+            return;
+          }
+
+          dispatch(
+            adminApi.util.updateQueryData("getAdmins", undefined, (admins) => {
+              const index = admins.findIndex((admin) => admin.id === id);
+
+              if (index !== -1) {
+                admins[index] = updatedAdmin;
+              }
+            }),
+          );
+        } catch {
+          // The caller reports the error.
+        }
+      },
+      invalidatesTags: (_result, _error, { id }) => [{ type: "Admins", id }],
     }),
     getDeliveryRequests: builder.query<AdminDeliveryRequest[], void>({
       query: () => "/delivery-requests",
@@ -200,4 +298,6 @@ export const {
   useGetAdminsQuery,
   useGetDeliveryRequestsQuery,
   useGetInformationRequestsQuery,
+  useUpdateAdminMutation,
+  useUpdateAdminStatusMutation,
 } = adminApi;

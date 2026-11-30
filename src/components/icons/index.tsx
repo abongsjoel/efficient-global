@@ -202,6 +202,26 @@ export const EditIcon = ({
   </svg>
 );
 
+export const ExclamationIcon = ({
+  className,
+  ...props
+}: IconProps) => (
+  <svg
+    aria-hidden="true"
+    className={getIconClassName(className, "h-4 w-4")}
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="2.5"
+    viewBox="0 0 24 24"
+    {...props}
+  >
+    <path d="M12 6v8" />
+    <path d="M12 18h.01" />
+  </svg>
+);
+
 export const FilterIcon = ({
   className,
   ...props
@@ -262,6 +282,25 @@ export const MailIcon = ({
   >
     <rect x="3" y="5" width="18" height="14" rx="2" />
     <path d="m3 7 9 6 9-6" />
+  </svg>
+);
+
+// The viewBox is cropped to the dots' width, so the icon adds no blank space at
+// its sides. Size it narrow, e.g. `h-4 w-1`, rather than square.
+export const MoreVerticalIcon = ({
+  className,
+  ...props
+}: IconProps) => (
+  <svg
+    aria-hidden="true"
+    className={getIconClassName(className, "h-4 w-1")}
+    fill="currentColor"
+    viewBox="10 0 4 24"
+    {...props}
+  >
+    <circle cx="12" cy="5" r="2" />
+    <circle cx="12" cy="12" r="2" />
+    <circle cx="12" cy="19" r="2" />
   </svg>
 );
 
@@ -448,6 +487,53 @@ export const UploadIcon = ({
     <path d="M12 16V4" />
     <path d="m7 9 5-5 5 5" />
     <path d="M20 16.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5" />
+  </svg>
+);
+
+export const UserCheckIcon = ({
+  className,
+  ...props
+}: IconProps) => (
+  <svg
+    aria-hidden="true"
+    className={getIconClassName(className, "h-4 w-4 shrink-0")}
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="2"
+    viewBox="0 0 24 24"
+    {...props}
+  >
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    {/* The tick keeps its color whatever the person outline's color is. */}
+    <path className="stroke-emerald-600" d="m16 11 2 2 4-4" />
+  </svg>
+);
+
+export const UserXIcon = ({
+  className,
+  ...props
+}: IconProps) => (
+  <svg
+    aria-hidden="true"
+    className={getIconClassName(className, "h-4 w-4 shrink-0")}
+    fill="none"
+    stroke="currentColor"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="2"
+    viewBox="0 0 24 24"
+    {...props}
+  >
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    {/* The cross keeps its color whatever the person outline's color is. */}
+    <g className="stroke-red-600">
+      <path d="m17 8 5 5" />
+      <path d="m22 8-5 5" />
+    </g>
   </svg>
 );
 
